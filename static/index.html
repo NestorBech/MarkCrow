@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markcrow</title>
+<link rel="icon" type="image/x-icon" href="/imgs/markcrow.ico">
+<link rel="stylesheet" href="/style.css">
+<script>
+  try {
+    // store.set serializa con JSON.stringify, así que el valor guardado viene
+    // entrecomillado; se parsea para recuperar «dark»/«light» de verdad.
+    var raw = localStorage.getItem('mdv.theme');
+    var t = raw;
+    try { t = JSON.parse(raw); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') {
+      t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body class="empty">
+<div id="app">
+
+  <!-- Pestañas -->
+  <div id="tabbar">
+    <div id="tabs" role="tablist"></div>
+    <button id="newTabBtn" class="icon-btn" title="Nuevo (Alt+N)" aria-label="Nuevo"></button>
+  </div>
+
+  <!-- Menú + buscador + atajos Markdown + tema -->
+  <div id="menubar">
+    <nav id="menus"></nav>
+    <span class="sep-v"></span>
+
+    <div id="search" class="search">
+      <span class="s-ic" id="searchIcon"></span>
+      <input id="q" type="text" placeholder="Buscar" autocomplete="off" spellcheck="false" aria-label="Buscar">
+      <span id="count" class="count">0/0</span>
+      <button id="prevBtn" class="icon-btn sm" title="Anterior (Mayús+F3)"></button>
+      <button id="nextBtn" class="icon-btn sm" title="Siguiente (F3)"></button>
+      <button id="csBtn" class="icon-btn sm txt" title="Distinguir mayúsculas">Aa</button>
+      <button id="wwBtn" class="icon-btn sm" title="Palabra completa"></button>
+      <button id="replToggle" class="icon-btn sm" title="Reemplazar (Ctrl+H)"></button>
+      <div id="replWrap" class="repl">
+        <div class="repl-in">
+          <input id="repl" type="text" placeholder="Reemplazar con" autocomplete="off" spellcheck="false" aria-label="Reemplazar con">
+          <button id="replOne" class="pill">Reemplazar</button>
+          <button id="replAll" class="pill">Todo</button>
+        </div>
+      </div>
+    </div>
+
+    <span class="sep-v"></span>
+    <div id="mdtools" class="mdtools"></div>
+
+    <span class="spacer"></span>
+    <button id="themeBtn" class="icon-btn" title="Cambiar tema" aria-label="Cambiar tema"></button>
+    <button id="settingsBtn" class="icon-btn" title="Configuración" aria-label="Configuración"></button>
+  </div>
+
+  <main id="main">
+    <div id="welcome">
+      <div class="w-card">
+        <div class="w-logo"><img src="/imgs/markcrow.ico" alt=""></div>
+        <h1>Markcrow</h1>
+        <p>Abre un archivo <code>.md</code> para verlo formateado.<br>También puedes arrastrarlo aquí.</p>
+        <div class="w-actions">
+          <button id="wOpen" class="btn primary">Abrir archivo</button>
+          <button id="wNew" class="btn">Nuevo</button>
+        </div>
+        <div id="wRecents" class="w-recents"></div>
+      </div>
+    </div>
+
+    <div id="panes" class="mode-view">
+      <section class="pane editor-pane" id="editorPane"></section>
+      <section class="pane preview-pane" id="previewPane">
+        <article id="preview" class="md"></article>
+      </section>
+    </div>
+  </main>
+
+  <footer id="status">
+    <span id="stPos">Ln 1, Col 1</span>
+    <span id="stCount">0 palabras</span>
+    <span class="spacer"></span>
+    <span id="stZoom" class="st-zoom" title="Restablecer zoom">100%</span>
+    <div id="modeSeg" class="seg">
+      <button data-mode="view">Vista</button>
+      <button data-mode="split">Dividida</button>
+      <button data-mode="edit">Editar</button>
+    </div>
+  </footer>
+</div>
+
+<div id="printArea" class="md"></div>
+<div id="dropOverlay"><div>Suelta tus archivos Markdown</div></div>
+<div id="toasts"></div>
+
+<div id="modal" aria-hidden="true">
+  <div class="m-card" role="dialog" aria-modal="true">
+    <h3 id="mTitle"></h3>
+    <p id="mText"></p>
+    <div class="m-actions">
+      <button id="mCancel" class="btn">Cancelar</button>
+      <button id="mDiscard" class="btn danger">No guardar</button>
+      <button id="mSave" class="btn primary">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings" aria-hidden="true">
+  <div class="s-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h3 id="setTitle">Configuración</h3>
+    <div class="set-row">
+      <div class="set-txt">
+        <span class="set-lbl">Restaurar pestañas abiertas</span>
+        <p>Al abrir Markcrow se vuelven a abrir las pestañas que dejaste, en el mismo orden. Si lo desactivas, el programa abre sin ninguna pestaña.</p>
+      </div>
+      <button id="setRestore" class="switch" role="switch" aria-checked="true" aria-label="Restaurar pestañas abiertas"><span class="knob"></span></button>
+    </div>
+    <p id="setNote" class="set-note"></p>
+    <div class="set-row" id="setAssocRow" hidden>
+      <div class="set-txt">
+        <span class="set-lbl">Usar Markcrow para abrir .md</span>
+        <p>Ofrece Markcrow en la lista «Abrir con» de Windows para los archivos Markdown. Después se elige como predeterminada en «Abrir con».</p>
+      </div>
+      <button id="setAssoc" class="btn">Registrar</button>
+    </div>
+    <div class="set-row about">
+      <div class="set-txt">
+        <span class="set-lbl">Sobre mí</span>
+        <p>Markcrow es un proyecto de <strong>NestorBech</strong>.</p>
+      </div>
+      <a class="about-gh" href="https://github.com/NestorBech" title="Perfil de GitHub de NestorBech" aria-label="Perfil de GitHub de NestorBech">
+        <svg role="img" width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span>NestorBech</span>
+      </a>
+    </div>
+    <div class="m-actions">
+      <button id="setClose" class="btn primary">Listo</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" multiple hidden accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain">
+
+<script src="/marked.umd.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

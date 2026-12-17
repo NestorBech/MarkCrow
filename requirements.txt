@@ -1,0 +1,4 @@
+# Opcional: ventana nativa. Sin esto, se usa Chrome/Edge/Brave en modo aplicación.
+# Windows / macOS: basta con pywebview.
+# Linux: además hace falta un backend (GTK: python3-gi + gir1.2-webkit2-4.1, o Qt: PyQt6 PyQt6-WebEngine).
+pywebview
