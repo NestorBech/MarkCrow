@@ -1,156 +1,147 @@
 # Markcrow
 
-Visor y editor de Markdown que se abre en una ventana propia. No depende de extensiones del navegador ni de estar instalado ningún navegador concreto: arranca un servidor local mínimo, renderiza el documento y te deja editarlo con barra de herramientas, búsqueda con reemplazo, pestañas y tema claro u oscuro.
+[Español](README.es.md)
 
-![Markcrow mostrando un documento Markdown](docs/screenshot.png)
+English Markdown viewer and editor that opens in its own window. It needs no browser extensions and no particular browser installed: it starts a minimal local server, renders the document and lets you edit it with a toolbar, find and replace, tabs and a light or dark theme.
 
-## Características
+![Markcrow showing a Markdown document](docs/screenshot.png)
 
-### Interfaz
+## Features
 
-- Pestañas múltiples con restauración de sesión al reabrir la aplicación.
-- Tres modos de visualización: vista formateada, vista dividida (editor y vista previa) y solo editor.
-- Barra de herramientas Markdown: negrita, cursiva, tachado, títulos, listas (incluidas las de tareas), citas, código en línea y en bloque, enlaces, imágenes, tablas y líneas horizontales.
-- Búsqueda con resaltado, navegación entre coincidencias y reemplazo individual o global.
-- Tema claro y oscuro, zoom configurable con rueda del ratón y `Ctrl+`/`Ctrl-`.
-- Contador de palabras y caracteres, y posición del cursor en tiempo real.
-- Lista de archivos recientes y bienvenida con accesos rápidos.
-- Confirmación antes de cerrar pestañas o la ventana si hay cambios sin guardar.
+### Interface
 
-### Aplicación de escritorio
+- Multiple tabs, with your session restored the next time you open the app.
+- Three view modes: rendered view, split view (editor and preview) and editor only.
+- Markdown toolbar: bold, italic, strikethrough, headings, lists (including task lists), quotes, inline and block code, links, images, tables and horizontal rules.
+- Search with highlighting, navigation between matches and single or global replace.
+- Light and dark themes, zoom with the mouse wheel and `Ctrl+`/`Ctrl-`.
+- Live word and character count, plus the cursor position.
+- Recent files list and a welcome screen with quick actions.
+- Confirmation before closing tabs or the window when there are unsaved changes.
 
-- Ventana nativa con diálogos del sistema cuando pywebview está instalado; si no, Chrome, Edge, Brave o Chromium en modo aplicación; como último recurso, una pestaña del navegador.
-- Instancia única: si Markcrow ya está abierto, los archivos que abras se añaden como pestañas nuevas a esa ventana, sin abrir otro proceso ni otra ventana.
-- Registro como aplicación para archivos `.md` en Windows, sin permisos de administrador, con icono propio para los documentos.
-- Abre enlaces `http(s)` en el navegador del sistema, no dentro de la ventana.
-- Empaquetable como un único ejecutable con PyInstaller.
+### Desktop app
 
-### Seguridad y privacidad
+- Native window with system dialogs when pywebview is installed; otherwise Chrome, Edge, Brave or Chromium in app mode; as a last resort, a browser tab.
+- Single instance: if Markcrow is already open, files you open are added as new tabs to that window, without starting another process or window.
+- Registers itself as an app for `.md` files on Windows, without administrator rights, with its own icon for documents.
+- Opens `http(s)` links in the system browser, not inside the window.
+- Can be packaged as a single executable with PyInstaller.
 
-- El servidor solo escucha en `127.0.0.1` y rechaza cualquier petición cuyo origen no sea la propia aplicación (protección frente a CSRF y DNS rebinding).
-- El HTML generado se sanitiza antes de renderizarse: se eliminan scripts, estilos embebidos, iframes y atributos peligrosos.
-- Todo el contenido se procesa en tu máquina. No hay telemetría, conexión externa ni cuentas.
+### Security and privacy
 
-## Requisitos
+- The server only listens on `127.0.0.1` and rejects any request whose origin is not the app itself (protection against CSRF and DNS rebinding).
+- Generated HTML is sanitized before rendering: scripts, embedded styles, iframes and dangerous attributes are removed.
+- Everything is processed on your machine. No telemetry, no external connections, no accounts.
 
-- Python 3.10 o superior para ejecutarla desde el código fuente.
-- pywebview (opcional) para la ventana nativa: `pip install pywebview`.
-  - En Linux también se necesita un backend: GTK (`python3-gi` + `gir1.2-webkit2-4.1`) o Qt (`PyQt6` + `PyQt6-WebEngine`).
-- Sin pywebview la aplicación funciona igual: usa el navegador instalado en modo aplicación.
+## Requirements
 
-## Uso
+- Python 3.10 or newer to run it from source.
+- pywebview (optional) for the native window: `pip install pywebview`.
+  - On Linux you also need a backend: GTK (`python3-gi` + `gir1.2-webkit2-4.1`) or Qt (`PyQt6` + `PyQt6-WebEngine`).
+- Without pywebview the app works the same: it uses your installed browser in app mode.
+
+## Usage
 
 ```bash
-python app.py                 # abre la aplicación vacía
-python app.py notas.md        # abre uno o varios archivos .md
+python app.py                 # opens the app with no file
+python app.py notes.md        # opens one or several .md files
 ```
 
-Si ya hay una instancia abierta, los archivos se añaden como pestañas a esa ventana.
+If an instance is already open, the files are added as tabs to that window.
 
-Formatos admitidos al abrir y guardar: `.md`, `.markdown`, `.mdown` y `.txt`.
+Formats supported when opening and saving: `.md`, `.markdown`, `.mdown` and `.txt`.
 
-### Hacer de Markcrow la aplicación predeterminada para `.md` (Windows)
+### Make Markcrow the default app for `.md` (Windows)
 
-Solo con el ejecutable compilado:
+Only with the compiled executable:
 
 ```bat
-rem La añade a la lista «Abrir con» de Windows:
+rem Adds it to the Windows "Open with" list:
 Markcrow.exe --register
-rem Deshace el registro:
+rem Undoes the registration:
 Markcrow.exe --unregister
 ```
 
-Windows exige que el usuario elija la aplicación predeterminada: clic derecho en un archivo `.md` → *Abrir con* → *Elegir otra aplicación* → Markcrow → *Establecer como predeterminada*.
+Windows still requires the user to pick the default app: right-click a `.md` file → *Open with* → *Choose another app* → Markcrow → *Always use this app*.
 
-## Atajos de teclado
+## Keyboard shortcuts
 
-| Acción | Atajo |
+| Action | Shortcut |
 | --- | --- |
-| Nuevo | `Alt+N` |
-| Abrir | `Ctrl+O` |
-| Guardar | `Ctrl+S` |
-| Guardar como | `Ctrl+Shift+S` |
-| Buscar | `Ctrl+F` |
-| Reemplazar | `Ctrl+H` |
-| Siguiente / anterior coincidencia | `F3` / `Shift+F3` |
-| Imprimir | `Ctrl+P` |
-| Cerrar pestaña | `Alt+W` |
-| Negrita / Cursiva / Enlace | `Ctrl+B` / `Ctrl+I` / `Ctrl+K` |
-| Zoom | `Ctrl+0`, `Ctrl++`, `Ctrl+-` o `Ctrl+rueda` |
+| New | `Alt+N` |
+| Open | `Ctrl+O` |
+| Save | `Ctrl+S` |
+| Save as | `Ctrl+Shift+S` |
+| Find | `Ctrl+F` |
+| Replace | `Ctrl+H` |
+| Next / previous match | `F3` / `Shift+F3` |
+| Print | `Ctrl+P` |
+| Close tab | `Alt+W` |
+| Bold / Italic / Link | `Ctrl+B` / `Ctrl+I` / `Ctrl+K` |
+| Zoom | `Ctrl+0`, `Ctrl++`, `Ctrl+-` or `Ctrl+wheel` |
 
-## Opciones de línea de comandos
+## Command-line options
 
 ```text
-python app.py [archivos...] [opciones]
+python app.py [files...] [options]
 
-  --port N                        puerto del servidor local (por defecto 10501)
-  --host HOST                     interfaz donde escuchar (por defecto 127.0.0.1)
+  --port N                        port for the local server (default 10501)
+  --host HOST                     interface to listen on (default 127.0.0.1)
   --mode {auto,webview,app,browser}
-                                  tipo de ventana (por defecto: auto)
-  --browser-path RUTA             ruta de Chrome, Edge o Brave para el modo app
-  --no-window                     arranca solo el servidor, sin ventana
-  --register / --unregister       registro de la asociación con .md
-                                  (solo Windows, solo en el ejecutable)
+                                  window type (default: auto)
+  --browser-path PATH             path to Chrome, Edge or Brave for app mode
+  --no-window                     start the server only, without a window
+  --register / --unregister       registration of the .md association
+                                  (Windows only, executable only)
 ```
 
-Si el puerto 10501 está ocupado, se prueba automáticamente con los siguientes.
+If port 10501 is taken, the following ones are tried automatically.
 
-## Compilar el ejecutable
+## Architecture
 
-En Windows, con Python en el PATH:
+Markcrow starts a local HTTP server (Python's `http.server`, no dependencies) that serves the interface and exposes a minimal API:
 
-```bat
-build.bat
-```
-
-El script instala PyInstaller si falta, compila un único ejecutable sin ventana de consola y con icono propio, y lo deja en `dist\Markcrow.exe`. Para obtener también una consola de depuración, pon `SHOW_CONSOLE=1` en la cabecera de `build.bat`.
-
-## Arquitectura
-
-Markcrow arranca un servidor HTTP local (`http.server` de Python, sin dependencias) que sirve la interfaz y expone una API mínima:
-
-| Ruta | Método | Función |
+| Route | Method | Purpose |
 | --- | --- | --- |
-| `/` | GET | Interfaz (HTML/CSS/JS servidos desde `static/`) |
-| `/api/initial` | GET | Archivos abiertos al arrancar y capacidades del entorno |
-| `/api/open` | POST | Lee un archivo del disco |
-| `/api/save` | POST | Guarda el contenido de un archivo |
-| `/api/external` | POST | Abre una URL `http(s)` en el navegador del sistema |
-| `/api/files` | POST | Recibe rutas desde otra instancia (instancia única) |
-| `/api/pending` | GET | Lista de rutas enviadas por otra instancia |
-| `/api/associate` | POST | Registro de la asociación con `.md` |
+| `/` | GET | Interface (HTML/CSS/JS served from `static/`) |
+| `/api/initial` | GET | Files opened at startup and environment capabilities |
+| `/api/open` | POST | Reads a file from disk |
+| `/api/save` | POST | Saves the content of a file |
+| `/api/external` | POST | Opens an `http(s)` URL in the system browser |
+| `/api/files` | POST | Receives paths from another instance (single instance) |
+| `/api/pending` | GET | List of paths sent by another instance |
+| `/api/associate` | POST | Registration of the `.md` association |
 
-Todas las rutas de la API verifican la cabecera `Origin` de las peticiones y solo aceptan `http` y `https` como destinos externos. La interfaz se sirve con `marked` para el renderizado y se sanitiza en el cliente antes de insertarse en el DOM.
+All API routes check the `Origin` header of requests, and only `http` and `https` are accepted as external destinations. The interface is rendered with `marked` and sanitized on the client before being inserted into the DOM.
 
-La elección de ventana, en orden de preferencia:
+The window choice, in order of preference:
 
-1. **pywebview** — ventana nativa con diálogos del sistema (`Abrir`, `Guardar como`, confirmación al cerrar).
-2. **Modo aplicación** — Chrome, Edge, Brave o Chromium con un perfil propio.
-3. **Navegador** — una pestaña normal, como último recurso.
+1. **pywebview** — native window with system dialogs (`Open`, `Save as`, confirmation on close).
+2. **App mode** — Chrome, Edge, Brave or Chromium with its own profile.
+3. **Browser** — a normal tab, as a last resort.
 
-El perfil persistente (tema, recientes, sesión de pestañas, datos del WebView) vive en `~/.markcrow`.
+The persistent profile (theme, recents, tab session, WebView data) lives in `~/.markcrow`.
 
-## Estructura del repositorio
+## Repository layout
 
 ```text
-app.py             servidor local, gestión de ventanas y registro de asociaciones
-static/            interfaz de usuario (HTML, CSS, JavaScript y marked.js)
-imgs/              iconos de la aplicación y de los documentos
-docs/              capturas de pantalla
-build.bat          script de compilación del ejecutable (Windows)
-ejemplo.md         documento de prueba con los elementos de Markdown
+app.py             local server, window management and association registration
+static/            user interface (HTML, CSS, JavaScript and marked.js)
+imgs/              app and document icons
+docs/              screenshots
+ejemplo.md         sample document with Markdown elements
 ```
 
-## Solución de problemas
+## Troubleshooting
 
-**No se abre ninguna ventana.** Fuerza el navegador con `python app.py --mode browser`, o comprueba que tienes Chrome, Edge o Brave instalados.
+**No window opens.** Force the browser with `python app.py --mode browser`, or check that you have Chrome, Edge or Brave installed.
 
-**El icono de los `.md` no cambia tras registrar.** Markcrow avisa al Explorador para que relean los iconos; si no ves el cambio, espera unos segundos o reinicia el Explorador de Windows.
+**The icon for `.md` files does not change after registering.** Markcrow tells Explorer to reload the icons; if you don't see the change, wait a few seconds or restart Windows Explorer.
 
-**La ventana se abre como pestaña y no como aplicación.** Ocurre si no hay pywebview ni ningún navegador compatible; instala pywebview para tener la ventana nativa.
+**The window opens as a tab instead of an app.** This happens when pywebview and any compatible browser are missing; install pywebview to get the native window.
 
-**El puerto por defecto está ocupado por otra cosa.** No es un problema: Markcrow prueba automáticamente los veinte puertos siguientes.
+**The default port is taken by something else.** Not a problem: Markcrow tries the next twenty ports automatically.
 
-## Licencia
+## License
 
-© Nestor. Distribuido bajo la [licencia MIT](LICENSE).
+© Nestor. Distributed under the [MIT license](LICENSE).
